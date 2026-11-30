@@ -3,7 +3,7 @@ import {URL as projectURL, KEY} from './config.js';
 export const configured = Boolean(projectURL && KEY);
 let clientPromise;
 
-async function getClient() {
+export async function getClient() {
   if (!configured) throw new Error('A conexão da turma com o Supabase ainda precisa ser configurada.');
   if (!clientPromise) {
     clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm')
