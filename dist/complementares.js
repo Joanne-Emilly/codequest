@@ -34,8 +34,8 @@ export const tracks = [
     "offset": 72,
     "unit": {
       "title": "Filtrar registros",
-      "source": "Banco de Dados, p. 96",
-      "lesson": "Uma tabela organiza registros em linhas. Em SQL, WHERE seleciona as linhas que satisfazem uma condição. Em Python podemos aplicar o mesmo critério a registros de uma lista.",
+      "source": "Banco de Dados (Arqué, 2023), p. 12–17 e 104–110.",
+      "lesson": "Um SGBD gerencia os dados da escola em tabelas. Em alunos, cada linha representa uma matrícula. SELECT escolhe as colunas, WHERE filtra as linhas e ORDER BY define a ordem do resultado.",
       "example": "SELECT nome FROM alunos WHERE turma = '2A';",
       "question": "Que parte da consulta define o filtro?",
       "options": [
@@ -51,10 +51,10 @@ export const tracks = [
         "Zero"
       ],
       "quizAnswer": 0,
-      "practice": "Percorra os pares e imprima apenas os nomes da turma 2A, na ordem recebida.",
-      "starter": "alunos = [('Lia','2A'), ('Rui','1A'), ('Bia','2A')]\nfor nome, turma in alunos:\n    pass",
+      "practice": "Na tabela alunos(id, nome, turma), liste os nomes da turma 2A em ordem crescente de id.",
+      "starter": "SELECT nome FROM alunos\n-- acrescente o filtro e a ordenação",
       "expected": "Lia\nBia",
-      "hint": "Compare turma com a string \"2A\" antes de chamar print."
+      "hint": "Depois de WHERE turma = '2A', ordene por id."
     }
   },
   {
