@@ -27,10 +27,26 @@ function runPythonWorker() {
         stdout: append,
         stderr: append
       });
+      if (data.sql) await runtime.loadPackage('sqlite3');
       output = '';
       ready = true;
       send({ type: 'executing' });
-      await runtime.runPythonAsync(data.code, { filename: 'atividade.py' });
+      if (data.sql) {
+        runtime.globals.set('setup', data.sql.setup);
+        runtime.globals.set('answer', data.code);
+        runtime.globals.set('check', data.sql.check || '');
+        await runtime.runPythonAsync(`import sqlite3
+db = sqlite3.connect(':memory:')
+db.execute('PRAGMA foreign_keys=ON')
+db.executescript(setup)
+if check:
+    db.executescript(answer)
+for row in db.execute(check or answer):
+    print(' | '.join(str(value) for value in row))
+`);
+      } else {
+        await runtime.runPythonAsync(data.code, { filename: 'atividade.py' });
+      }
       if (overflow) throw new Error('A saída excedeu o limite de 32 mil caracteres.');
       send({ type: 'done', output });
     } catch (error) {
@@ -62,7 +78,7 @@ export function stop() {
   cancelCurrent?.('Execução interrompida.');
 }
 
-export function execute(code, stdin = '') {
+export function execute(code, stdin = '', sql = null) {
   stop();
   if (typeof code !== 'string' || typeof stdin !== 'string' || code.length > 30000 || stdin.length > 16000) {
     return Promise.reject(new Error('O limite é de 30 mil caracteres no código e 16 mil na entrada.'));
@@ -104,7 +120,7 @@ export function execute(code, stdin = '') {
     const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'";
     frame.onload = () => frame.contentWindow.postMessage({
       source: '(' + runPythonWorker.toString() + ')()',
-      request: { code, stdin, release }
+      request: { code, stdin, release, sql }
     }, '*', [channel.port2]);
     frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="' + csp + '"><script>(' + runFrame.toString() + ')()<\/script>';
     document.body.append(frame);
