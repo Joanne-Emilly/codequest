@@ -50,9 +50,22 @@ function pathCard(track){const progress=completedFor(track), lessons=track.lesso
 const label='TRILHA '+String(visibleTracks.indexOf(track)+1).padStart(2,'0');return '<article class="card"><div class="heading"><h2>Unidades</h2><span class="tag">'+label+'</span></div><div class="world row"><span class="tile">'+icon('lab',24)+'</span><div><span class="eyebrow">'+label+'</span><strong>'+esc(track.name)+'</strong></div></div>'+lessons.map((u,i)=>'<button '+(i*4>progress?'disabled':'data-unit="'+i+'"')+' class="step row '+(i===Math.floor(progress/4)?'current':'')+'"><span class="node">'+icon(i*4>progress?'lock':'book')+'</span><div><label>Unidade 0'+(i+1)+'</label><strong>'+esc(u.title)+'</strong></div><span class="end">'+(i*4>progress?'':i*4+4<=progress?'✓':'›')+'</span></button>').join('')+(track===catalog[0]?techniquesButton():'')+'</article>'}
 function techniquesButton(){
   const progress=completedFor(techniques);
-  return '<button class="step row" data-techniques><span class="node">'+icon('book')+'</span><div><label>Unidade 09</label><strong>'+esc(techniques.unit.title)+'</strong></div><span class="end">'+(progress===4?'✓':progress+'/4')+'</span></button>';
+  return '<button class="step row" data-techniques><span class="node">'+icon('book')+'</span><div><label>Unidade '+String(units.length+1).padStart(2,'0')+'</label><strong>'+esc(techniques.unit.title)+'</strong></div><span class="end">'+(progress===4?'✓':progress+'/4')+'</span></button>';
 }
-function progress(){return '<article class="card"><div class="heading"><h2>Meu progresso</h2></div><div class="stats"><div class="stat">'+icon('bolt')+'<b>'+score()+'</b><label>XP total</label></div><div class="stat">'+icon('target')+'<b>'+stage+'</b><label>Atividades concluídas</label></div></div><div class="row space"><strong>'+ (score()<200?'Dev Iniciante':'Aprendiz de Código')+'</strong></div><div class="bar"><b style="width:'+Math.min(100,stage/totalStages*100)+'%"></b></div><label>'+stage+' de '+totalStages+' atividades da trilha inicial</label></article>'}
+function progress() {
+  const {count, total} = trackTotals(catalog[0]);
+  const xp = score();
+  return `<article class="card">
+    <div class="heading"><h2>Meu progresso</h2></div>
+    <div class="stats">
+      <div class="stat">${icon('bolt')}<b>${xp}</b><label>XP total</label></div>
+      <div class="stat">${icon('target')}<b>${count}</b><label>Atividades concluídas</label></div>
+    </div>
+    <div class="row space"><strong>${xp < 200 ? 'Dev Iniciante' : 'Aprendiz de Código'}</strong></div>
+    <div class="bar"><b style="width:${Math.min(100, count / total * 100)}%"></b></div>
+    <label>${count} de ${total} atividades da trilha de Python</label>
+  </article>`;
+}
 function homePage() {
   const next = Math.min(Math.floor(stage / 4), units.length - 1);
   const actions = [
